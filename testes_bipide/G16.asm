@@ -1,0 +1,167 @@
+.data
+   a : 0
+   b : 0
+
+.text
+_PRINCIPAL:
+   LD $in_port
+   STO a
+   LD $in_port
+   STO b
+   LD a
+   ADDI 0
+   BEQ FALSO1
+   LD b
+   ADDI 0
+   BEQ FALSO1
+   LDI 1
+   JMP FIMLOG1
+FALSO1:
+   LDI 0
+FIMLOG1:
+   STO $out_port
+   LD a
+   ADDI 0
+   BNE VERDADE2
+   LD b
+   ADDI 0
+   BNE VERDADE2
+   LDI 0
+   JMP FIMLOG2
+VERDADE2:
+   LDI 1
+FIMLOG2:
+   STO $out_port
+   LD b
+   ADDI 0
+   BEQ VERDADE3
+   LDI 0
+   JMP FIMREL3
+VERDADE3:
+   LDI 1
+FIMREL3:
+   STO $out_port
+   LD a
+   ADDI 0
+   BEQ VERDADE4
+   LDI 0
+   JMP FIMREL4
+VERDADE4:
+   LDI 1
+FIMREL4:
+   STO $out_port
+   LD a
+   SUB b
+   BGT VERDADE5
+   LDI 0
+   JMP FIMREL5
+VERDADE5:
+   LDI 1
+FIMREL5:
+   STO 1000
+   JMP VERDADE6
+   LD b
+   ADDI 0
+   BNE VERDADE6
+   LDI 0
+   JMP FIMLOG6
+VERDADE6:
+   LDI 1
+FIMLOG6:
+   ADD 1000
+   STO $out_port
+   LD a
+   SUB b
+   BGT VERDADE7
+   LDI 0
+   JMP FIMREL7
+VERDADE7:
+   LDI 1
+FIMREL7:
+   STO 1000
+   JMP FALSO8
+   LD a
+   ADDI 0
+   BEQ FALSO8
+   LDI 1
+   JMP FIMLOG8
+FALSO8:
+   LDI 0
+FIMLOG8:
+   ADD 1000
+   STO $out_port
+   LD a
+   SUBI 0
+   BGT VERDADE9
+   LDI 0
+   JMP FIMREL9
+VERDADE9:
+   LDI 1
+FIMREL9:
+   STO 1000
+   LD b
+   SUBI 0
+   BNE FALSO10
+   LD 1000
+   ADDI 0
+   BEQ FALSO10
+   LDI 1
+   JMP FIMLOG10
+FALSO10:
+   LDI 0
+FIMLOG10:
+   ADDI 0
+   BEQ SENAO11
+   LDI 1
+   STO $out_port
+SENAO11:
+   LD a
+   SUBI 3
+   BGE VERDADE12
+   LD b
+   ADDI 0
+   BNE VERDADE12
+   LDI 0
+   JMP FIMLOG12
+VERDADE12:
+   LDI 1
+FIMLOG12:
+   ADDI 0
+   BEQ SENAO13
+   LDI 1
+   STO $out_port
+   JMP FIMSE13
+SENAO13:
+   LDI 0
+   STO $out_port
+FIMSE13:
+   LD a
+   SUBI 3
+   BLT VERDADE14
+   LDI 0
+   JMP FIMREL14
+VERDADE14:
+   LDI 1
+FIMREL14:
+   STO 1000
+   LD b
+   SUBI 0
+   BNE VERDADE15
+   LD 1000
+   ADDI 0
+   BNE VERDADE15
+   LDI 0
+   JMP FIMLOG15
+VERDADE15:
+   LDI 1
+FIMLOG15:
+   ADDI 0
+   BEQ SENAO16
+   LDI 99
+   STO $out_port
+   JMP FIMSE16
+SENAO16:
+   LDI 7
+   STO $out_port
+FIMSE16:
+   HLT 0

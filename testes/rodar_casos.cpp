@@ -14,6 +14,7 @@
 //   SAIDA: 8 2              (opcional) o assembly gerado, executado no simulador do BIP
 //                           (testes/simulador_bip.h), deve escrever exatamente isto em $out_port
 //   GERACAO: NAO (linha N)  (opcional) o programa compila, mas o assembly não é gerado
+//   MENSAGEM: texto         (opcional) o erro, ou algum aviso, contém este texto
 //   ---
 //   <código até o próximo "===" ou "####">
 //
@@ -287,7 +288,7 @@ int main(int argc, char **argv)
 
     const bool detalhado = argc > 2 && std::string(argv[2]) == "-v";
     std::istringstream entrada(lerArquivo(argv[1]));
-    std::string linha, nome, esperado, codigo, entradaBip, saidaBip, geracao;
+    std::string linha, nome, esperado, codigo, entradaBip, saidaBip, geracao, mensagem;
     bool lendoCodigo = false;
     int ok = 0, falhas = 0;
 
@@ -299,12 +300,18 @@ int main(int argc, char **argv)
 
         const Resultado r = analisar(codigo);
         const std::string problemaGeracao = confereGeracao(r, entradaBip, saidaBip, geracao);
-        const bool passou = confere(esperado, r) && problemaGeracao.empty();
+        const bool mensagemOk = mensagem.empty() ||
+            r.mensagem.find(mensagem) != std::string::npos ||
+            std::any_of(r.avisos.begin(), r.avisos.end(), [&](const auto &a) {
+                return a.second.find(mensagem) != std::string::npos; });
+        const bool passou = confere(esperado, r) && problemaGeracao.empty() && mensagemOk;
         (passou ? ok : falhas)++;
         if (!passou || detalhado) {
             std::cout << (passou ? "ok    " : "FALHA ") << nome
                       << "\n      esperado: " << esperado
                       << "\n      obtido:   " << descrever(r) << "\n";
+            if (!mensagemOk)
+                std::cout << "      mensagem: esperado um erro ou aviso com \"" << mensagem << "\"\n";
             if (!problemaGeracao.empty())
                 std::cout << "      geração:  " << problemaGeracao << "\n";
             if (!problemaGeracao.empty() && !r.assembly.empty())
@@ -316,6 +323,7 @@ int main(int argc, char **argv)
         entradaBip.clear();
         saidaBip.clear();
         geracao.clear();
+        mensagem.clear();
         lendoCodigo = false;
     };
 
@@ -337,6 +345,8 @@ int main(int argc, char **argv)
                 saidaBip = linha.substr(6);
             else if (linha.rfind("GERACAO:", 0) == 0)
                 geracao = linha.substr(8);
+            else if (linha.rfind("MENSAGEM:", 0) == 0)
+                mensagem = linha.substr(10);
             else if (linha == "---")
                 lendoCodigo = true;
         } else if (lendoCodigo) {

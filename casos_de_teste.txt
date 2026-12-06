@@ -549,6 +549,17 @@ principium
   cis
 terminus
 
+=== SA10 - Parâmetro nunca usado
+ESPERADO: AVISO (linha 2)
+MENSAGEM: O parâmetro 'b' de 'primeiro' nunca é usado
+---
+principium
+  opus atomus primeiro(atomus a, atomus b) sic
+    reditus a;
+  cis
+  inscribe(primeiro(1, 2));
+terminus
+
 === SA09 - Função recursiva chamada só por ela mesma
 ESPERADO: AVISO (linha 2)
 ---
@@ -671,6 +682,7 @@ terminus
 
 === SE14 - Argumentos de menos
 ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: A função 'soma' espera 2 parâmetros (x, y), mas foi passado 1
 ---
 principium
   opus atomus soma(atomus x, atomus y) sic
@@ -681,6 +693,7 @@ terminus
 
 === SE15 - Argumentos demais
 ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: A função 'soma' espera 2 parâmetros (x, y), mas foram passados 3
 ---
 principium
   opus atomus soma(atomus x, atomus y) sic
@@ -849,6 +862,60 @@ principium
   a = ~2.5;
 terminus
 
+=== SE33 - Chamada de função que não existe
+ESPERADO: ERRO SEMÂNTICO (linha 3)
+MENSAGEM: A função ou procedimento 'coisa' não existe
+---
+principium
+  atomus a;
+  a = coisa(1) + 2;
+terminus
+
+=== SE34 - Quantidade: procedimento sem parâmetros chamado com argumentos
+ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: O procedimento 'p' não espera parâmetros, mas foram passados 2
+---
+principium
+  munus p() sic
+    inscribe(1);
+  cis
+  p(4, 5);
+terminus
+
+=== SE35 - Ordem: argumentos trocados (o erro cita o parâmetro)
+ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: argumento 1 (parâmetro 'n') de 'repete': esperado atomus, encontrado catena
+---
+principium
+  munus repete(atomus n, catena s) sic
+    pro (n = n; n > 0; n = n - 1) fac { inscribe(s); }
+  cis
+  repete("Ave", 3);
+terminus
+
+=== SE36 - Função chamada antes de ser declarada
+ESPERADO: ERRO SEMÂNTICO (linha 3)
+MENSAGEM: 'depois' não existe
+---
+principium
+  opus atomus antes(atomus n) sic
+    reditus depois(n) + 1;
+  cis
+  opus atomus depois(atomus n) sic
+    reditus n;
+  cis
+  inscribe(antes(1));
+terminus
+
+=== SE37 - Variável chamada como função
+ESPERADO: ERRO SEMÂNTICO (linha 3)
+MENSAGEM: 'k' é uma variável, não uma função
+---
+principium
+  atomus k;
+  k(1);
+terminus
+
 
 #################################################################
 #              GERAÇÃO DE CÓDIGO PARA O BIP (T4)                 #
@@ -955,6 +1022,387 @@ principium
   inscribe(a, 10 / 3, 7 % 4, 2 < 3, v[9]);
 terminus
 
+
+#################################################################
+#        T5: RELACIONAIS, DESVIOS, LAÇOS E ANINHAMENTO           #
+#################################################################
+
+=== G09 - Relacionais como valor (0 ou 1)
+ESPERADO: SUCESSO
+ENTRADA: 3 5
+SAIDA: 1 0 1 0 0 1 1 0 1 1 1 1 2
+---
+principium
+  atomus a, b;
+  logicum l;
+  legere(a, b);
+  inscribe(a < b, a > b, a <= b, a >= b, a == b, a != b);
+  l = a + 2 == b;
+  inscribe(l, b < a, a <= 3, 3 >= a, 7 < a + b, -1 < a, (a < b) + (b > a));
+terminus
+
+=== G10 - si sem aliter (desvio condicional simples)
+ESPERADO: SUCESSO
+ENTRADA: 7 2
+SAIDA: 7 2 1
+---
+principium
+  atomus a, b, maior;
+  legere(a, b);
+  maior = b;
+  si (a > b) fac {
+    maior = a;
+  }
+  inscribe(maior);
+  si (a < b) fac {
+    inscribe(0);
+  }
+  si (b) fac {
+    inscribe(b);
+  }
+  si (verum) fac { inscribe(1); }
+  si (falsus) fac { inscribe(99); }
+terminus
+
+=== G11 - si com aliter, aliter si e si dentro de si (desvio composto)
+ESPERADO: SUCESSO
+ENTRADA: -4
+SAIDA: 100 -1 4
+---
+principium
+  atomus n, sinal, abs;
+  legere(n);
+  si (n > 0) fac {
+    sinal = 1;
+  } aliter si (n == 0) fac {
+    sinal = 0;
+  } aliter {
+    sinal = -1;
+  }
+  si (n >= 0) fac {
+    abs = n;
+  } aliter {
+    abs = -n;
+    si (abs > 3) fac {
+      si (abs < 10) fac {
+        inscribe(100);
+      }
+    }
+  }
+  inscribe(sinal, abs);
+terminus
+
+=== G12 - dum: teste no início (o segundo laço não executa)
+ESPERADO: SUCESSO
+ENTRADA: 4
+SAIDA: 4 3 2 1 10
+---
+principium
+  atomus n, soma;
+  legere(n);
+  soma = 0;
+  dum (n > 0) fac {
+    inscribe(n);
+    soma = soma + n;
+    n = n - 1;
+  }
+  inscribe(soma);
+  dum (n != 0) fac {
+    inscribe(99);
+  }
+terminus
+
+=== G13 - iterum ... usque: teste no fim (repete até a condição ser verdadeira)
+ESPERADO: SUCESSO
+ENTRADA: 3
+SAIDA: 3 2 1 0 5
+---
+principium
+  atomus a, b;
+  legere(a);
+  iterum {
+    inscribe(a);
+    a = a - 1;
+  } usque (a < 0);
+  b = 5;
+  iterum {
+    inscribe(b);
+  } usque (verum);
+terminus
+
+=== G14 - pro: o passo é executado depois do corpo
+ESPERADO: SUCESSO
+SAIDA: 0 1 2 3 4 10 8 6 4 2 0 15
+---
+principium
+  atomus i, soma, v[5];
+  pro (i = 0; i < 5; i = i + 1) fac {
+    inscribe(i);
+    v[i] = i;
+  }
+  pro (i = 10; i >= 0; i = i - 2) fac {
+    inscribe(i);
+  }
+  pro (i = 9; i < 5; i = i + 1) fac {
+    inscribe(99);
+  }
+  soma = 0;
+  pro (i = 4; i >= 0; i = i - 1) fac {
+    soma = soma + v[i] + 1;
+  }
+  inscribe(soma);
+terminus
+
+=== G15 - Aninhamento: laço em laço, si composto em laço, exi no laço interno
+ESPERADO: SUCESSO
+ENTRADA: 5 0 -7
+SAIDA: 1 1 2 1 2 3 1 0 -1 6
+---
+principium
+  atomus i, j, n, cont, v[3];
+  // triângulo: para cada i de 1 a 3, escreve de 1 até i
+  pro (i = 1; i <= 3; i = i + 1) fac {
+    j = 1;
+    dum (j <= i) fac {
+      inscribe(j);
+      j = j + 1;
+    }
+  }
+  // classifica cada número lido
+  pro (i = 0; i < 3; i = i + 1) fac {
+    legere(n);
+    si (n > 0) fac {
+      v[i] = 1;
+    } aliter si (n == 0) fac {
+      v[i] = 0;
+    } aliter {
+      v[i] = -1;
+    }
+  }
+  inscribe(v[0], v[1], v[2]);
+  // exi sai só do laço mais interno: 3 voltas de fora x 2 de dentro
+  cont = 0;
+  i = 0;
+  iterum {
+    j = 0;
+    dum (verum) fac {
+      si (j == 2) fac { exi; }
+      cont = cont + 1;
+      j = j + 1;
+    }
+    i = i + 1;
+  } usque (i == 3);
+  inscribe(cont);
+terminus
+
+=== G17 - Aninhamento: ordenação (bolha) com pro dentro de pro e si dentro do laço
+ESPERADO: SUCESSO
+ENTRADA: 9 -3 5 0 7
+SAIDA: -3 0 5 7 9
+---
+principium
+  atomus i, j, aux, v[5];
+  pro (i = 0; i < 5; i = i + 1) fac {
+    legere(v[i]);
+  }
+  pro (i = 0; i < 4; i = i + 1) fac {
+    pro (j = 0; j < 4 - i; j = j + 1) fac {
+      si (v[j] > v[j + 1]) fac {
+        aux = v[j];
+        v[j] = v[j + 1];
+        v[j + 1] = aux;
+      }
+    }
+  }
+  pro (i = 0; i < 5; i = i + 1) fac {
+    inscribe(v[i]);
+  }
+terminus
+
+=== G16 - Lógicos et, vel e non em valores e condições
+ESPERADO: SUCESSO
+ENTRADA: 5 0
+SAIDA: 0 1 1 0 2 1 1 1 7
+---
+principium
+  atomus a, b;
+  legere(a, b);
+  inscribe(a et b, a vel b, non b, !a);
+  inscribe((a > b) + (verum vel b), (a > b) + (falsus et a));
+  si (a > 0 et b == 0) fac { inscribe(1); }
+  si (non (a < 3) vel b) fac { inscribe(1); } aliter { inscribe(0); }
+  si (a < 3 vel b != 0) fac { inscribe(99); } aliter { inscribe(7); }
+terminus
+
+#################################################################
+#           SUB-ROTINAS NO BIP (T6): CALL, PARÂMETROS            #
+#           POR CÓPIA, RETORNO EM EXPRESSÕES, RECURSÃO           #
+#################################################################
+
+=== G18 - Procedimentos: rótulo _nome, CALL e RETURN (reditus sem valor no meio)
+ESPERADO: SUCESSO
+SAIDA: 1 2 3 7 99 2 3
+---
+principium
+  munus contar() sic
+    inscribe(1, 2, 3);
+  cis
+  munus mostrarAte(atomus n) sic
+    inscribe(n);
+    si (n < 5) fac { reditus; }
+    inscribe(99);
+  cis
+  contar();
+  mostrarAte(7);
+  mostrarAte(2);
+  inscribe(3);
+terminus
+
+=== G19 - Passagem por cópia: alterar o parâmetro não altera o argumento
+ESPERADO: SUCESSO
+ENTRADA: 5
+SAIDA: 105 5 15 10
+---
+principium
+  munus altera(atomus p) sic
+    p = p + 100;
+    inscribe(p);
+  cis
+  opus atomus dobroMaisCinco(atomus a) sic
+    a = a + a;
+    reditus a + 5;
+  cis
+  atomus x, a;
+  legere(x);
+  altera(x);
+  inscribe(x);
+  a = 5;
+  inscribe(dobroMaisCinco(a), a + a);
+terminus
+
+=== G20 - Retorno de funções em expressões, atribuições, índices e condições
+ESPERADO: SUCESSO
+ENTRADA: 5 3
+SAIDA: 8 -4 10 7 7 10 111 -9
+---
+principium
+  opus atomus soma(atomus a, atomus b) sic
+    reditus a + b;
+  cis
+  opus atomus maior(atomus a, atomus b) sic
+    si (a > b) fac { reditus a; }
+    reditus b;
+  cis
+  atomus x, y, v[3];
+  legere(x, y);
+  inscribe(soma(x, y));
+  y = (x - y) - soma(x, 1);
+  inscribe(y);
+  inscribe(soma(soma(1, 2), soma(3, 4)));
+  inscribe(maior(x, 7), maior(7, x));
+  v[soma(0, 1)] = soma(x, x);
+  inscribe(v[1]);
+  si (soma(x, 0) == x) fac { inscribe(111); }
+  inscribe(x + (y - soma(maior(1, 2), soma(4, 4))));
+terminus
+
+=== G21 - Função chamada no meio de uma conta dentro de outra função (temporários separados)
+ESPERADO: SUCESSO
+ENTRADA: 5
+SAIDA: -2 -4
+---
+principium
+  opus atomus f(atomus a) sic
+    atomus t;
+    t = (a + 1) - (a - 2);
+    reditus t + a;
+  cis
+  opus atomus g(atomus a) sic
+    reditus (a + 1) - f(a);
+  cis
+  atomus x;
+  legere(x);
+  inscribe(g(x), (x - 1) - (g(x) + f(x) - (x - 7)));
+terminus
+
+=== G22 - Argumentos convertidos, relacionais e lógicos como argumento, chamadas em laços
+ESPERADO: SUCESSO
+SAIDA: 66 0 1 5 5 6 6
+---
+principium
+  opus logicum par(atomus n) sic
+    reditus (n & 1) == 0;
+  cis
+  opus caracter proxima(caracter c) sic
+    reditus c + 1;
+  cis
+  opus atomus um(logicum b) sic
+    si (b) fac { reditus 1; }
+    reditus 0;
+  cis
+  atomus x, s;
+  inscribe(proxima('A'), par(7), non par(7) et par(2));
+  s = 0;
+  pro (x = 0; par(x) vel x < 5; x = x + um(x > -1)) fac { s = s + 1; }
+  inscribe(s, x);
+  dum (non par(x)) fac { x = x + um(verum); }
+  inscribe(x);
+  iterum { x = x + um(falsus); } usque (par(x));
+  inscribe(x);
+terminus
+
+=== G23 - Recursão: parâmetros e temporários salvos numa pilha em software
+ESPERADO: SUCESSO
+ENTRADA: 10
+SAIDA: 55 55 16
+---
+principium
+  opus atomus somatorio(atomus n) sic
+    si (n <= 0) fac { reditus 0; }
+    reditus n + somatorio(n - 1);
+  cis
+  opus atomus fib(atomus n) sic
+    si (n < 2) fac { reditus n; }
+    reditus fib(n - 1) + fib(n - 2);
+  cis
+  opus atomus potencia2(atomus n) sic
+    atomus r, k;
+    r = 1;
+    pro (k = 0; k < n; k = k + 1) fac { r = r + r; }
+    si (n > 0) fac { r = r + potencia2(n - 1) - potencia2(n - 1); }
+    reditus r;
+  cis
+  atomus n;
+  legere(n);
+  inscribe(somatorio(n), fib(n), potencia2(4));
+terminus
+
+=== G24 - reditus dentro de laço e procedimento chamado de outra função
+ESPERADO: SUCESSO
+ENTRADA: 5
+SAIDA: 6 -1 6
+---
+principium
+  munus escreve(atomus v) sic
+    inscribe(v);
+  cis
+  opus atomus primeiroMaiorQue(atomus lim) sic
+    atomus i;
+    pro (i = 0; i < 10; i = i + 1) fac {
+      si (i > lim) fac { reditus i; }
+    }
+    reditus -1;
+  cis
+  opus atomus mostraERetorna(atomus lim) sic
+    escreve(primeiroMaiorQue(lim));
+    escreve(primeiroMaiorQue(lim + 20));
+    reditus primeiroMaiorQue(lim);
+  cis
+  atomus x;
+  legere(x);
+  inscribe(mostraERetorna(x));
+terminus
+
 === GN01 - Multiplicação entre variáveis: o BIP não tem
 ESPERADO: SUCESSO
 GERACAO: NAO (linha 4)
@@ -994,47 +1442,25 @@ principium
   inscribe("Ave");
 terminus
 
-=== GN05 - Desvio condicional ainda não gera código (T5)
-ESPERADO: SUCESSO
-GERACAO: NAO (linha 4)
----
-principium
-  atomus a;
-  legere(a);
-  si (a) fac {
-    inscribe(a);
-  }
-terminus
-
-=== GN06 - Laço ainda não gera código (T5)
-ESPERADO: SUCESSO
-GERACAO: NAO (linha 4)
----
-principium
-  atomus a;
-  legere(a);
-  dum (a) fac {
-    a = a - 1;
-  }
-terminus
-
-=== GN07 - Relacional em expressão ainda não gera código (T5)
-ESPERADO: SUCESSO
-GERACAO: NAO (linha 4)
----
-principium
-  atomus a;
-  legere(a);
-  inscribe(a > 3);
-terminus
-
-=== GN08 - Funções ainda não geram código (T6)
+=== GN05 - Parâmetro vetor: LDV/STOV só acessam um vetor de endereço fixo
 ESPERADO: SUCESSO
 GERACAO: NAO (linha 2)
 ---
 principium
-  opus atomus dobro(atomus n) sic
-    reditus n + n;
+  opus atomus primeiro(atomus v[]) sic
+    reditus v[0];
   cis
-  inscribe(dobro(2));
+  atomus w[3];
+  inscribe(primeiro(w));
+terminus
+
+=== GN06 - Função que devolve fractio: o BIP só trabalha com inteiros
+ESPERADO: SUCESSO
+GERACAO: NAO (linha 2)
+---
+principium
+  opus fractio metade(atomus n) sic
+    reditus n / 2.0;
+  cis
+  inscribe(metade(3));
 terminus

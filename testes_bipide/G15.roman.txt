@@ -1,0 +1,36 @@
+principium
+  atomus i, j, n, cont, v[3];
+  // triângulo: para cada i de 1 a 3, escreve de 1 até i
+  pro (i = 1; i <= 3; i = i + 1) fac {
+    j = 1;
+    dum (j <= i) fac {
+      inscribe(j);
+      j = j + 1;
+    }
+  }
+  // classifica cada número lido
+  pro (i = 0; i < 3; i = i + 1) fac {
+    legere(n);
+    si (n > 0) fac {
+      v[i] = 1;
+    } aliter si (n == 0) fac {
+      v[i] = 0;
+    } aliter {
+      v[i] = -1;
+    }
+  }
+  inscribe(v[0], v[1], v[2]);
+  // exi sai só do laço mais interno: 3 voltas de fora x 2 de dentro
+  cont = 0;
+  i = 0;
+  iterum {
+    j = 0;
+    dum (verum) fac {
+      si (j == 2) fac { exi; }
+      cont = cont + 1;
+      j = j + 1;
+    }
+    i = i + 1;
+  } usque (i == 3);
+  inscribe(cont);
+terminus

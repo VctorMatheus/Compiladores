@@ -1,0 +1,12 @@
+principium
+  atomus a, b;
+  legere(a);
+  iterum {
+    inscribe(a);
+    a = a - 1;
+  } usque (a < 0);
+  b = 5;
+  iterum {
+    inscribe(b);
+  } usque (verum);
+terminus

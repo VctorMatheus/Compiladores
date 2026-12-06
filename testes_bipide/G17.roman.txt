@@ -1,0 +1,18 @@
+principium
+  atomus i, j, aux, v[5];
+  pro (i = 0; i < 5; i = i + 1) fac {
+    legere(v[i]);
+  }
+  pro (i = 0; i < 4; i = i + 1) fac {
+    pro (j = 0; j < 4 - i; j = j + 1) fac {
+      si (v[j] > v[j + 1]) fac {
+        aux = v[j];
+        v[j] = v[j + 1];
+        v[j + 1] = aux;
+      }
+    }
+  }
+  pro (i = 0; i < 5; i = i + 1) fac {
+    inscribe(v[i]);
+  }
+terminus

@@ -1,0 +1,21 @@
+principium
+  opus logicum par(atomus n) sic
+    reditus (n & 1) == 0;
+  cis
+  opus caracter proxima(caracter c) sic
+    reditus c + 1;
+  cis
+  opus atomus um(logicum b) sic
+    si (b) fac { reditus 1; }
+    reditus 0;
+  cis
+  atomus x, s;
+  inscribe(proxima('A'), par(7), non par(7) et par(2));
+  s = 0;
+  pro (x = 0; par(x) vel x < 5; x = x + um(x > -1)) fac { s = s + 1; }
+  inscribe(s, x);
+  dum (non par(x)) fac { x = x + um(verum); }
+  inscribe(x);
+  iterum { x = x + um(falsus); } usque (par(x));
+  inscribe(x);
+terminus

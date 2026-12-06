@@ -1,0 +1,20 @@
+principium
+  opus atomus somatorio(atomus n) sic
+    si (n <= 0) fac { reditus 0; }
+    reditus n + somatorio(n - 1);
+  cis
+  opus atomus fib(atomus n) sic
+    si (n < 2) fac { reditus n; }
+    reditus fib(n - 1) + fib(n - 2);
+  cis
+  opus atomus potencia2(atomus n) sic
+    atomus r, k;
+    r = 1;
+    pro (k = 0; k < n; k = k + 1) fac { r = r + r; }
+    si (n > 0) fac { r = r + potencia2(n - 1) - potencia2(n - 1); }
+    reditus r;
+  cis
+  atomus n;
+  legere(n);
+  inscribe(somatorio(n), fib(n), potencia2(4));
+terminus

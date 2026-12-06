@@ -1,0 +1,18 @@
+principium
+  atomus i, soma, v[5];
+  pro (i = 0; i < 5; i = i + 1) fac {
+    inscribe(i);
+    v[i] = i;
+  }
+  pro (i = 10; i >= 0; i = i - 2) fac {
+    inscribe(i);
+  }
+  pro (i = 9; i < 5; i = i + 1) fac {
+    inscribe(99);
+  }
+  soma = 0;
+  pro (i = 4; i >= 0; i = i - 1) fac {
+    soma = soma + v[i] + 1;
+  }
+  inscribe(soma);
+terminus

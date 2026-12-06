@@ -1,0 +1,143 @@
+.data
+   a : 0
+   b : 0
+   l : 0
+
+.text
+_PRINCIPAL:
+   LD $in_port
+   STO a
+   LD $in_port
+   STO b
+   LD a
+   SUB b
+   BLT VERDADE1
+   LDI 0
+   JMP FIMREL1
+VERDADE1:
+   LDI 1
+FIMREL1:
+   STO $out_port
+   LD a
+   SUB b
+   BGT VERDADE2
+   LDI 0
+   JMP FIMREL2
+VERDADE2:
+   LDI 1
+FIMREL2:
+   STO $out_port
+   LD a
+   SUB b
+   BLE VERDADE3
+   LDI 0
+   JMP FIMREL3
+VERDADE3:
+   LDI 1
+FIMREL3:
+   STO $out_port
+   LD a
+   SUB b
+   BGE VERDADE4
+   LDI 0
+   JMP FIMREL4
+VERDADE4:
+   LDI 1
+FIMREL4:
+   STO $out_port
+   LD a
+   SUB b
+   BEQ VERDADE5
+   LDI 0
+   JMP FIMREL5
+VERDADE5:
+   LDI 1
+FIMREL5:
+   STO $out_port
+   LD a
+   SUB b
+   BNE VERDADE6
+   LDI 0
+   JMP FIMREL6
+VERDADE6:
+   LDI 1
+FIMREL6:
+   STO $out_port
+   LD a
+   ADDI 2
+   SUB b
+   BEQ VERDADE7
+   LDI 0
+   JMP FIMREL7
+VERDADE7:
+   LDI 1
+FIMREL7:
+   STO l
+   LD l
+   STO $out_port
+   LD b
+   SUB a
+   BLT VERDADE8
+   LDI 0
+   JMP FIMREL8
+VERDADE8:
+   LDI 1
+FIMREL8:
+   STO $out_port
+   LD a
+   SUBI 3
+   BLE VERDADE9
+   LDI 0
+   JMP FIMREL9
+VERDADE9:
+   LDI 1
+FIMREL9:
+   STO $out_port
+   LDI 3
+   SUB a
+   BGE VERDADE10
+   LDI 0
+   JMP FIMREL10
+VERDADE10:
+   LDI 1
+FIMREL10:
+   STO $out_port
+   LD a
+   ADD b
+   SUBI 7
+   BGT VERDADE11
+   LDI 0
+   JMP FIMREL11
+VERDADE11:
+   LDI 1
+FIMREL11:
+   STO $out_port
+   LDI -1
+   SUB a
+   BLT VERDADE12
+   LDI 0
+   JMP FIMREL12
+VERDADE12:
+   LDI 1
+FIMREL12:
+   STO $out_port
+   LD a
+   SUB b
+   BLT VERDADE13
+   LDI 0
+   JMP FIMREL13
+VERDADE13:
+   LDI 1
+FIMREL13:
+   STO 1000
+   LD b
+   SUB a
+   BGT VERDADE14
+   LDI 0
+   JMP FIMREL14
+VERDADE14:
+   LDI 1
+FIMREL14:
+   ADD 1000
+   STO $out_port
+   HLT 0

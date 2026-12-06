@@ -1,0 +1,9 @@
+principium
+  atomus a, b;
+  legere(a, b);
+  inscribe(a et b, a vel b, non b, !a);
+  inscribe((a > b) + (verum vel b), (a > b) + (falsus et a));
+  si (a > 0 et b == 0) fac { inscribe(1); }
+  si (non (a < 3) vel b) fac { inscribe(1); } aliter { inscribe(0); }
+  si (a < 3 vel b != 0) fac { inscribe(99); } aliter { inscribe(7); }
+terminus

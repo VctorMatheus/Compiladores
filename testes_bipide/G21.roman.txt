@@ -1,0 +1,13 @@
+principium
+  opus atomus f(atomus a) sic
+    atomus t;
+    t = (a + 1) - (a - 2);
+    reditus t + a;
+  cis
+  opus atomus g(atomus a) sic
+    reditus (a + 1) - f(a);
+  cis
+  atomus x;
+  legere(x);
+  inscribe(g(x), (x - 1) - (g(x) + f(x) - (x - 7)));
+terminus

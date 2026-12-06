@@ -1,0 +1,14 @@
+principium
+  atomus n, soma;
+  legere(n);
+  soma = 0;
+  dum (n > 0) fac {
+    inscribe(n);
+    soma = soma + n;
+    n = n - 1;
+  }
+  inscribe(soma);
+  dum (n != 0) fac {
+    inscribe(99);
+  }
+terminus

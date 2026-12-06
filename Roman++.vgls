@@ -204,7 +204,10 @@ LIT_STR  : \" [^\"]* \"
 //    de precedência: no SLR, a mesma ação em vários níveis gera conflito com o próximo operador)
 // 40 alvo variável        41 alvo elemento        42 conclui atribuição
 // 43 legere variável      44 legere elemento      45 item do inscribe
-// 50 condição             51 entra em laço        52 sai do laço          53 exi
+// 50 condição do si       51 entra em laço        52 sai do laço          53 exi
+// 54 aliter               55 fim do si            56 condição de dum/pro  57 condição do iterum
+// 58 início do passo do pro                       59 fim do passo do pro
+//    (no pro, #51 fica depois da inicialização: o laço começa no teste da condição)
 // 60 abre escopo          61 fecha escopo
 // 70 nome da função       71 munus (vazio)        72 nome do parâmetro    73 parâmetro vetor
 // 74 insere parâmetro     75 fim da função        76 reditus com valor    77 reditus sem valor
@@ -289,18 +292,18 @@ LIT_STR  : \" [^\"]* \"
 <op_block> ::= O_CUR_BRAC #60 <lista_cmd> C_CUR_BRAC #61 | O_CB_EXT #60 <lista_cmd> C_CB_EXT #61;
 
 
-<if_st> ::= IF O_PARENT <exp> C_PARENT #50 DO <op_block> <elif_st>;
-<elif_st> ::= ELSE <else_st> | î ;
+<if_st> ::= IF O_PARENT <exp> C_PARENT #50 DO <op_block> <elif_st> #55;
+<elif_st> ::= ELSE #54 <else_st> | î ;
 <else_st> ::= <if_st> | <op_block>;
 
 
-<while_st> ::= WHILE #51 O_PARENT <exp> C_PARENT #50 DO <op_block> #52;
+<while_st> ::= WHILE #51 O_PARENT <exp> C_PARENT #56 DO <op_block> #52;
 
-<for_st> ::= FOR #51 O_PARENT <for_init> SEMICOLON <exp> #50 SEMICOLON <for_pos> C_PARENT DO <op_block> #52 ;
+<for_st> ::= FOR O_PARENT <for_init> SEMICOLON #51 <exp> #56 SEMICOLON #58 <for_pos> #59 C_PARENT DO <op_block> #52 ;
 <for_init> ::= ID #10 #40 ASSIGN <exp> #42 ;
 <for_pos>  ::= ID #10 #40 ASSIGN <exp> #42 ;
 
-<repeat_st> ::= REPEAT #51 <op_block> UNTIL O_PARENT <exp> C_PARENT #50 SEMICOLON #52 ;
+<repeat_st> ::= REPEAT #51 <op_block> UNTIL O_PARENT <exp> C_PARENT #57 SEMICOLON #52 ;
 <break_st> ::= BREAK #53 SEMICOLON ;
 
 // Functions

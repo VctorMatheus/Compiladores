@@ -1,0 +1,22 @@
+principium
+  atomus n, sinal, abs;
+  legere(n);
+  si (n > 0) fac {
+    sinal = 1;
+  } aliter si (n == 0) fac {
+    sinal = 0;
+  } aliter {
+    sinal = -1;
+  }
+  si (n >= 0) fac {
+    abs = n;
+  } aliter {
+    abs = -n;
+    si (abs > 3) fac {
+      si (abs < 10) fac {
+        inscribe(100);
+      }
+    }
+  }
+  inscribe(sinal, abs);
+terminus

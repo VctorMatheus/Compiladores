@@ -1,0 +1,17 @@
+principium
+  atomus a, b, maior;
+  legere(a, b);
+  maior = b;
+  si (a > b) fac {
+    maior = a;
+  }
+  inscribe(maior);
+  si (a < b) fac {
+    inscribe(0);
+  }
+  si (b) fac {
+    inscribe(b);
+  }
+  si (verum) fac { inscribe(1); }
+  si (falsus) fac { inscribe(99); }
+terminus

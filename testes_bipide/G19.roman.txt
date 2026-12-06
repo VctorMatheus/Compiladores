@@ -1,0 +1,16 @@
+principium
+  munus altera(atomus p) sic
+    p = p + 100;
+    inscribe(p);
+  cis
+  opus atomus dobroMaisCinco(atomus a) sic
+    a = a + a;
+    reditus a + 5;
+  cis
+  atomus x, a;
+  legere(x);
+  altera(x);
+  inscribe(x);
+  a = 5;
+  inscribe(dobroMaisCinco(a), a + a);
+terminus

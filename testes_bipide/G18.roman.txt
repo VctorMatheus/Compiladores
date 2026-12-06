@@ -1,0 +1,14 @@
+principium
+  munus contar() sic
+    inscribe(1, 2, 3);
+  cis
+  munus mostrarAte(atomus n) sic
+    inscribe(n);
+    si (n < 5) fac { reditus; }
+    inscribe(99);
+  cis
+  contar();
+  mostrarAte(7);
+  mostrarAte(2);
+  inscribe(3);
+terminus

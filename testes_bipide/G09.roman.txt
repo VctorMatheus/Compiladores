@@ -1,0 +1,8 @@
+principium
+  atomus a, b;
+  logicum l;
+  legere(a, b);
+  inscribe(a < b, a > b, a <= b, a >= b, a == b, a != b);
+  l = a + 2 == b;
+  inscribe(l, b < a, a <= 3, 3 >= a, 7 < a + b, -1 < a, (a < b) + (b > a));
+terminus

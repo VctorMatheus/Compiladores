@@ -1,0 +1,20 @@
+principium
+  munus escreve(atomus v) sic
+    inscribe(v);
+  cis
+  opus atomus primeiroMaiorQue(atomus lim) sic
+    atomus i;
+    pro (i = 0; i < 10; i = i + 1) fac {
+      si (i > lim) fac { reditus i; }
+    }
+    reditus -1;
+  cis
+  opus atomus mostraERetorna(atomus lim) sic
+    escreve(primeiroMaiorQue(lim));
+    escreve(primeiroMaiorQue(lim + 20));
+    reditus primeiroMaiorQue(lim);
+  cis
+  atomus x;
+  legere(x);
+  inscribe(mostraERetorna(x));
+terminus

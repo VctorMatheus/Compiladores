@@ -35,7 +35,8 @@ public:
     const GeradorBIP &getGerador() const { return gerador; }
 
 private:
-    struct Identificador { Simbolo *simbolo; int posicao; };
+    // simbolo == nullptr: nome não declarado (o erro sai quando se sabe se era uma chamada)
+    struct Identificador { Simbolo *simbolo; int posicao; std::string nome; };
     struct Operador { std::string lexema; int posicao; };
     struct Chamada { Simbolo *funcao; size_t argumentos; int posicao; };
     struct Alvo { Simbolo *simbolo; Tipo tipo; int posicao; };
@@ -77,8 +78,8 @@ private:
     void fecharEscopo();
 
     // Identificadores
-    Simbolo *buscar(const std::string &nome, int posicao);
-    Identificador desempilharId();
+    Identificador retirarId();      // sem conferir se foi declarado
+    Identificador desempilharId();  // erro se não foi declarado
     void usarVariavel(const Token *token);
     void usarElemento();
     void verificarIndice(const Token *token);

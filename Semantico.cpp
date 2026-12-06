@@ -140,13 +140,10 @@ void Semantico::executeAction(int action, const Token *token)
     }
 
     // ---- identificadores e chamadas ----
-    case 10: pilhaIds.push_back({ buscar(lexema, pos), pos }); break;
+    case 10: pilhaIds.push_back({ tabela.buscar(lexema), pos, lexema }); break;
     case 11: usarVariavel(token); break;
     case 12: usarElemento(); break;
-    case 13:
-        iniciarChamada();
-        gerador.naoSuportado("Chamadas de função ainda não geram código", pos);
-        break;
+    case 13: iniciarChamada(); break;
     case 14: finalizarChamada(true, token); break;
     case 15: finalizarChamada(false, token); break;
     case 16: argumento(token); break;
@@ -198,18 +195,35 @@ void Semantico::executeAction(int action, const Token *token)
     case 45: itemInscribe(token); break;
 
     // ---- controle de fluxo ----
-    case 50:
+    case 50:   // si (cond) fac: desvia para o senão se a condição for falsa
         condicao(token);
-        gerador.naoSuportado("O desvio condicional (si) ainda não gera código", pos);
+        gerador.condicaoSi();
         break;
+    case 54: gerador.aliter(); break;
+    case 55: gerador.fimSi(); break;
     case 51:
+        // dum e iterum: logo após a palavra-chave; pro: depois da inicialização (lexema ';')
         ++profundidadeLaco;
-        gerador.naoSuportado("O laço " + entreAspas(lexema) + " ainda não gera código", pos);
+        gerador.entrarLaco(lexema == "dum" ? "DUM" : lexema == "iterum" ? "ITERUM" : "PRO");
         break;
-    case 52: --profundidadeLaco; break;
+    case 56:   // dum / pro: sai do laço se a condição for falsa
+        condicao(token);
+        gerador.condicaoLaco();
+        break;
+    case 57:   // iterum ... usque (cond): repete até a condição ser verdadeira
+        condicao(token);
+        gerador.condicaoIterum();
+        break;
+    case 58: gerador.iniciarPasso(); break;
+    case 59: gerador.finalizarPasso(); break;
+    case 52:
+        --profundidadeLaco;
+        gerador.sairLaco();
+        break;
     case 53:
         if (profundidadeLaco == 0)
             erro("exi só pode ser usado dentro de um laço (dum, pro ou iterum)", pos);
+        gerador.exi();
         break;
 
     // ---- blocos ----
@@ -219,8 +233,7 @@ void Semantico::executeAction(int action, const Token *token)
     // ---- funções ----
     case 70:
         iniciarFuncao(token);
-        gerador.naoSuportado("Funções e procedimentos (" + entreAspas(lexema) +
-                             ") ainda não geram código", pos);
+        gerador.iniciarFuncao(funcaoAtual, pos);
         break;
     case 71: tipoAtual = Tipo::Vazio; break;
     case 72:
@@ -304,6 +317,10 @@ void Semantico::fecharEscopo()
                       ? "O procedimento " + entreAspas(s.nome) + " foi declarado e nunca é chamado"
                       : "A função " + entreAspas(s.nome) + " foi declarada e nunca é chamada",
                   s.posicao);
+        else if (s.categoria == Categoria::Parametro)
+            aviso("O parâmetro " + entreAspas(s.nome) + " de " + entreAspas(s.escopo) +
+                      " nunca é usado",
+                  s.posicao);
         else if (s.inicializado)
             aviso("A variável " + entreAspas(s.nome) + " recebe valor mas nunca é lida", s.posicao);
         else
@@ -313,20 +330,20 @@ void Semantico::fecharEscopo()
 
 // ================= identificadores =================
 
-Simbolo *Semantico::buscar(const std::string &nome, int posicao)
-{
-    Simbolo *s = tabela.buscar(nome);
-    if (!s)
-        erro(entreAspas(nome) + " não foi declarado", posicao);
-    return s;
-}
-
-Semantico::Identificador Semantico::desempilharId()
+Semantico::Identificador Semantico::retirarId()
 {
     if (pilhaIds.empty())
         throw std::logic_error("pilha de identificadores vazia");
     Identificador id = pilhaIds.back();
     pilhaIds.pop_back();
+    return id;
+}
+
+Semantico::Identificador Semantico::desempilharId()
+{
+    Identificador id = retirarId();
+    if (!id.simbolo)
+        erro(entreAspas(id.nome) + " não foi declarado", id.posicao);
     return id;
 }
 
@@ -377,7 +394,7 @@ void Semantico::verificarIndice(const Token *token)
              token->getPosition());
 
     // O vetor indexado é o identificador no topo da pilha (#10 veio antes do índice)
-    if (t.constante && !pilhaIds.empty()) {
+    if (t.constante && !pilhaIds.empty() && pilhaIds.back().simbolo) {
         const Simbolo *s = pilhaIds.back().simbolo;
         if (s->vetor && s->tamanho > 0 && (t.valor < 0 || t.valor >= s->tamanho))
             aviso("O índice " + std::to_string(t.valor) + " está fora dos limites do vetor " +
@@ -390,9 +407,14 @@ void Semantico::verificarIndice(const Token *token)
 
 void Semantico::iniciarChamada()
 {
-    const Identificador id = desempilharId();
+    const Identificador id = retirarId();
+    if (!id.simbolo)
+        erro("A função ou procedimento " + entreAspas(id.nome) + " não existe (as funções "
+             "devem ser declaradas no início do programa, antes de serem chamadas)", id.posicao);
     if (id.simbolo->categoria != Categoria::Funcao)
-        erro(entreAspas(id.simbolo->nome) + " não é uma função", id.posicao);
+        erro(entreAspas(id.nome) + " é " + (id.simbolo->categoria == Categoria::Parametro
+                                                ? "um parâmetro" : "uma variável") +
+             ", não uma função: não pode ser chamado", id.posicao);
 
     // Chamada recursiva (de dentro da própria função) não conta como uso
     if (id.simbolo != funcaoAtual)
@@ -405,14 +427,15 @@ void Semantico::argumento(const Token *token)
     const TipoExp t = desempilharTipo();
     Chamada &c = pilhaChamadas.back();
     const Simbolo *f = c.funcao;
-    const size_t n = c.argumentos;
+    const size_t n = c.argumentos++;
 
+    // Argumento a mais: só é contado; o erro sai no fim da chamada, com o total passado
     if (n >= f->parametros.size())
-        erro("Argumentos demais na chamada de " + entreAspas(f->nome) + ": ela espera " +
-             std::to_string(f->parametros.size()), token->getPosition());
+        return;
 
     const Parametro &p = f->parametros[n];
-    const std::string rotulo = "argumento " + std::to_string(n + 1) + " de " + entreAspas(f->nome);
+    const std::string rotulo = "argumento " + std::to_string(n + 1) + " (parâmetro " +
+                               entreAspas(p.nome) + ") de " + entreAspas(f->nome);
 
     if (p.vetor) {
         if (!t.vetor)
@@ -428,7 +451,6 @@ void Semantico::argumento(const Token *token)
                  token->getPosition());
         verificarCompatibilidade(p.tipo, t, "no " + rotulo, token->getPosition());
     }
-    ++c.argumentos;
 }
 
 void Semantico::finalizarChamada(bool emExpressao, const Token *token)
@@ -436,18 +458,31 @@ void Semantico::finalizarChamada(bool emExpressao, const Token *token)
     const Chamada c = pilhaChamadas.back();
     pilhaChamadas.pop_back();
     const Simbolo *f = c.funcao;
+    const std::string rotina = (f->tipo == Tipo::Vazio ? "O procedimento " : "A função ") +
+                               entreAspas(f->nome);
 
-    if (c.argumentos < f->parametros.size())
-        erro("Argumentos de menos na chamada de " + entreAspas(f->nome) + ": ela espera " +
-             std::to_string(f->parametros.size()) + " e recebeu " +
-             std::to_string(c.argumentos), token->getPosition());
+    // Ex.: A função 'soma' espera 2 parâmetros (x, y), mas foram passados 3
+    const size_t esperados = f->parametros.size();
+    if (c.argumentos != esperados) {
+        std::string nomes;
+        for (const Parametro &p : f->parametros)
+            nomes += (nomes.empty() ? "" : ", ") + p.nome;
+        const std::string espera = esperados == 0 ? "não espera parâmetros"
+            : "espera " + std::to_string(esperados) +
+                  (esperados == 1 ? " parâmetro (" : " parâmetros (") + nomes + ")";
+        const std::string passados = c.argumentos == 0 ? "nenhum foi passado"
+            : c.argumentos == 1 ? "foi passado 1"
+                                : "foram passados " + std::to_string(c.argumentos);
+        erro(rotina + " " + espera + ", mas " + passados, token->getPosition());
+    }
 
     if (emExpressao) {
         if (f->tipo == Tipo::Vazio)
-            erro(entreAspas(f->nome) + " é um procedimento (munus) e não devolve valor",
+            erro(rotina + " (munus) não devolve valor e não pode ser usado numa expressão",
                  c.posicao);
         pilhaTipos.push_back({ f->tipo });
     }
+    gerador.chamar(f, c.argumentos, emExpressao);
 }
 
 // ================= expressões =================
@@ -673,11 +708,13 @@ void Semantico::inserirParametro()
     p.posicao = posicaoParametro;
     p.posicaoParametro = static_cast<int>(funcaoAtual->parametros.size()) + 1;
 
-    if (!tabela.inserir(p))
+    const Simbolo *inserido = tabela.inserir(p);
+    if (!inserido)
         erro("O parâmetro " + entreAspas(p.nome) + " aparece mais de uma vez em " +
              entreAspas(funcaoAtual->nome), p.posicao);
 
-    funcaoAtual->parametros.push_back({ p.tipo, p.vetor });
+    funcaoAtual->parametros.push_back({ p.tipo, p.vetor, p.nome });
+    gerador.declararParametro(funcaoAtual, inserido, p.posicao);
 }
 
 void Semantico::finalizarFuncao()
@@ -687,6 +724,7 @@ void Semantico::finalizarFuncao()
               funcaoAtual->posicao);
 
     fecharEscopo();
+    gerador.finalizarFuncao();
     funcaoAtual = nullptr;
 }
 
@@ -706,6 +744,7 @@ void Semantico::reditusComValor(const Token *token)
     verificarCompatibilidade(funcaoAtual->tipo, t, "no reditus de " + entreAspas(funcaoAtual->nome),
                              pos);
     funcaoTeveRetorno = true;
+    gerador.reditus(true);
 }
 
 void Semantico::reditusSemValor(const Token *token)
@@ -716,6 +755,7 @@ void Semantico::reditusSemValor(const Token *token)
     if (funcaoAtual->tipo != Tipo::Vazio)
         erro("A função " + entreAspas(funcaoAtual->nome) + " deve devolver um valor do tipo " +
              nomeTipo(funcaoAtual->tipo), pos);
+    gerador.reditus(false);
 }
 
 // ================= utilitários =================

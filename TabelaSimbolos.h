@@ -14,6 +14,7 @@ struct Parametro
 {
     Tipo tipo;
     bool vetor;
+    std::string nome;   // para as mensagens de erro nas chamadas
 };
 
 struct Simbolo

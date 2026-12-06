@@ -26,7 +26,7 @@ std::vector<Simbolo> TabelaSimbolos::fecharEscopo()
 
     for (const auto &par : escopos.back().nomes) {
         const Simbolo &s = *par.second;
-        const bool verificar = s.categoria == Categoria::Variavel || s.categoria == Categoria::Funcao;
+        const bool verificar = s.categoria != Categoria::Programa;
         if (verificar && !s.usado)
             naoUsados.push_back(s);
     }
