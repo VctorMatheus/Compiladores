@@ -1,0 +1,17 @@
+principium
+  opus atomus codigo(caracter c, atomus desloc, logicum dobra) sic
+    atomus r;
+    r = c + desloc;
+    si (dobra) fac { r = r + r; }
+    reditus r;
+  cis
+  atomus n;
+  caracter letra;
+  letra = 'a';
+  n = 1;
+  inscribe(codigo(letra, n, falsus));
+  inscribe(codigo('A', 2, verum));
+  inscribe(codigo(66, n > 0, n == 5));
+  letra = codigo('a', 1, falsus);
+  inscribe(letra);
+terminus

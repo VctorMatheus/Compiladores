@@ -34,6 +34,10 @@ aqui é confirmar que o Bipide real concorda.
 | G22 | T6: argumentos `caracter`/`logicum`, relacional como argumento, chamadas em laços | (nenhuma) | 66 0 1 5 5 6 6 |
 | G23 | T6: recursão (somatório, Fibonacci) com `_pilha`/`_topo` | 10 | 55 55 16 |
 | G24 | T6: `reditus` dentro de `pro`, função chamando procedimento | 5 | 6 -1 6 |
+| G25 | T6: procedimento chamando procedimento (3 níveis), rótulo `_sub`, `CALL` em `pro` e em `si` | (nenhuma) | 1 2 11 12 -1 -1 7 8 |
+| G26 | T6: cópia: `troca(a, b)` não troca no chamador; elementos de vetor e expressões como argumento | (nenhuma) | 2 1 1 2 40 30 30 40 0 1 2 0 40 |
+| G27 | T6: retorno em contas, em `\|`, no índice do vetor, em chamadas aninhadas e na condição do `dum` | 7 2 | 5 11 128 6 |
+| G28 | T6: parâmetros `caracter`, `atomus` e `logicum` misturados; relacional como argumento | (nenhuma) | 98 134 67 98 |
 
 ## O que mais interessa conferir
 

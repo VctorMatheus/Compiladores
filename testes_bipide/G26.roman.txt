@@ -1,0 +1,24 @@
+principium
+  munus troca(atomus a, atomus b) sic
+    atomus t;
+    t = a;
+    a = b;
+    b = t;
+    inscribe(a, b);
+  cis
+  opus atomus zera(atomus v) sic
+    v = 0;
+    reditus v;
+  cis
+  atomus a, b, v[3];
+  a = 1;
+  b = 2;
+  v[0] = 30;
+  v[1] = 40;
+  troca(a, b);
+  inscribe(a, b);
+  troca(v[0], v[1]);
+  inscribe(v[0], v[1]);
+  inscribe(zera(a + b), a, b);
+  inscribe(zera(v[1]), v[1]);
+terminus

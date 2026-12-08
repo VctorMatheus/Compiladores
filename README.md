@@ -6,6 +6,12 @@ Compilador e IDE para a linguagem **Roman++**, uma linguagem com palavras-chave 
 Os analisadores léxico e sintático (SLR) são gerados pelo [Web-GALS](https://lia-univali.github.io/Web-GALS/)
 a partir de [`Roman++.vgls`](Roman++.vgls); a IDE é feita em C++ com Qt 6 Widgets.
 
+## Grupo
+
+- Victor Moreira
+- Eduardo Sartori
+- Alexandro Crocetti
+
 ## Exemplo
 
 ```

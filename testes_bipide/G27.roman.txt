@@ -1,0 +1,24 @@
+principium
+  opus atomus maior(atomus a, atomus b) sic
+    si (a > b) fac { reditus a; }
+    reditus b;
+  cis
+  opus atomus menor(atomus a, atomus b) sic
+    si (a < b) fac { reditus a; }
+    reditus b;
+  cis
+  opus atomus dobro(atomus n) sic
+    reditus n + n;
+  cis
+  atomus x, y, d, v[4];
+  legere(x, y);
+  d = maior(x, y) - menor(x, y);
+  inscribe(d);
+  v[menor(x, y) & 3] = dobro(d) | 1;
+  inscribe(v[menor(x, y) & 3]);
+  x = dobro(dobro(x)) + maior(menor(x, y), 100);
+  inscribe(x);
+  d = 0;
+  dum (dobro(d) < 10) fac { d = d + 3; }
+  inscribe(d);
+terminus

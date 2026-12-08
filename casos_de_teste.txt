@@ -569,6 +569,18 @@ principium
   cis
 terminus
 
+=== SA11 - Argumento fractio para parâmetro atomus: aviso de conversão
+ESPERADO: AVISO (linha 5)
+MENSAGEM: Conversão de fractio para atomus
+GERACAO: NAO (linha 5)
+---
+principium
+  opus atomus anterior(atomus n) sic
+    reditus n - 1;
+  cis
+  inscribe(anterior(3.5));
+terminus
+
 #################################################################
 #                    SEMÂNTICO: ERROS                            #
 #################################################################
@@ -914,6 +926,65 @@ MENSAGEM: 'k' é uma variável, não uma função
 principium
   atomus k;
   k(1);
+terminus
+
+=== SE38 - Quantidade: função com parâmetro chamada sem argumentos
+ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: A função 'dobro' espera 1 parâmetro (n), mas nenhum foi passado
+---
+principium
+  opus atomus dobro(atomus n) sic
+    reditus n + n;
+  cis
+  inscribe(dobro());
+terminus
+
+=== SE39 - Tipo: catena no terceiro argumento (o erro diz a posição e o parâmetro)
+ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: Tipos incompatíveis no argumento 3 (parâmetro 'c') de 'mostra'
+---
+principium
+  munus mostra(atomus a, atomus b, caracter c) sic
+    inscribe(a, b, c);
+  cis
+  mostra(1, 2, "x");
+terminus
+
+=== SE40 - Ordem: variável e vetor trocados na chamada
+ESPERADO: ERRO SEMÂNTICO (linha 7)
+MENSAGEM: O argumento 1 (parâmetro 'v') de 'primeiro' deve ser um vetor de atomus
+---
+principium
+  opus atomus primeiro(atomus v[], atomus n) sic
+    reditus v[0] + n;
+  cis
+  atomus lista[3], k;
+  k = 1;
+  inscribe(primeiro(k, lista));
+terminus
+
+=== SE41 - Quantidade errada numa chamada dentro do argumento de outra
+ESPERADO: ERRO SEMÂNTICO (linha 6)
+MENSAGEM: A função 'soma' espera 2 parâmetros (a, b), mas foram passados 3
+---
+principium
+  opus atomus soma(atomus a, atomus b) sic
+    reditus a + b;
+  cis
+  atomus x;
+  x = soma(1, soma(2, 3, 4));
+  inscribe(x);
+terminus
+
+=== SE42 - Rotina que não existe usada como argumento
+ESPERADO: ERRO SEMÂNTICO (linha 5)
+MENSAGEM: A função ou procedimento 'coisa' não existe
+---
+principium
+  opus atomus soma(atomus a, atomus b) sic
+    reditus a + b;
+  cis
+  inscribe(soma(1, coisa(2)));
 terminus
 
 
@@ -1401,6 +1472,112 @@ principium
   atomus x;
   legere(x);
   inscribe(mostraERetorna(x));
+terminus
+
+=== G25 - Chamada de sub-rotinas: cadeia de procedimentos, rótulo com nome de instrução, CALL em laço e em si
+ESPERADO: SUCESSO
+SAIDA: 1 2 11 12 -1 -1 7 8
+---
+principium
+  munus linha(atomus n) sic
+    inscribe(n);
+  cis
+  munus duas(atomus n) sic
+    linha(n);
+    linha(n + 1);
+  cis
+  munus quatro(atomus n) sic
+    duas(n);
+    duas(n + 10);
+  cis
+  munus sub() sic
+    inscribe(-1);
+  cis
+  atomus i;
+  quatro(1);
+  pro (i = 0; i < 2; i = i + 1) fac { sub(); }
+  si (i == 2) fac { duas(7); }
+terminus
+
+=== G26 - Passagem por cópia: troca sem efeito, elementos de vetor e expressões como argumento
+ESPERADO: SUCESSO
+SAIDA: 2 1 1 2 40 30 30 40 0 1 2 0 40
+---
+principium
+  munus troca(atomus a, atomus b) sic
+    atomus t;
+    t = a;
+    a = b;
+    b = t;
+    inscribe(a, b);
+  cis
+  opus atomus zera(atomus v) sic
+    v = 0;
+    reditus v;
+  cis
+  atomus a, b, v[3];
+  a = 1;
+  b = 2;
+  v[0] = 30;
+  v[1] = 40;
+  troca(a, b);
+  inscribe(a, b);
+  troca(v[0], v[1]);
+  inscribe(v[0], v[1]);
+  inscribe(zera(a + b), a, b);
+  inscribe(zera(v[1]), v[1]);
+terminus
+
+=== G27 - Retorno de funções: chamadas aninhadas, bit a bit, índice de vetor e condição do dum
+ESPERADO: SUCESSO
+ENTRADA: 7 2
+SAIDA: 5 11 128 6
+---
+principium
+  opus atomus maior(atomus a, atomus b) sic
+    si (a > b) fac { reditus a; }
+    reditus b;
+  cis
+  opus atomus menor(atomus a, atomus b) sic
+    si (a < b) fac { reditus a; }
+    reditus b;
+  cis
+  opus atomus dobro(atomus n) sic
+    reditus n + n;
+  cis
+  atomus x, y, d, v[4];
+  legere(x, y);
+  d = maior(x, y) - menor(x, y);
+  inscribe(d);
+  v[menor(x, y) & 3] = dobro(d) | 1;
+  inscribe(v[menor(x, y) & 3]);
+  x = dobro(dobro(x)) + maior(menor(x, y), 100);
+  inscribe(x);
+  d = 0;
+  dum (dobro(d) < 10) fac { d = d + 3; }
+  inscribe(d);
+terminus
+
+=== G28 - Compatibilidade aceita: caracter, atomus e logicum misturados, conversões e retorno em caracter
+ESPERADO: SUCESSO
+SAIDA: 98 134 67 98
+---
+principium
+  opus atomus codigo(caracter c, atomus desloc, logicum dobra) sic
+    atomus r;
+    r = c + desloc;
+    si (dobra) fac { r = r + r; }
+    reditus r;
+  cis
+  atomus n;
+  caracter letra;
+  letra = 'a';
+  n = 1;
+  inscribe(codigo(letra, n, falsus));
+  inscribe(codigo('A', 2, verum));
+  inscribe(codigo(66, n > 0, n == 5));
+  letra = codigo('a', 1, falsus);
+  inscribe(letra);
 terminus
 
 === GN01 - Multiplicação entre variáveis: o BIP não tem

@@ -1,0 +1,20 @@
+principium
+  munus linha(atomus n) sic
+    inscribe(n);
+  cis
+  munus duas(atomus n) sic
+    linha(n);
+    linha(n + 1);
+  cis
+  munus quatro(atomus n) sic
+    duas(n);
+    duas(n + 10);
+  cis
+  munus sub() sic
+    inscribe(-1);
+  cis
+  atomus i;
+  quatro(1);
+  pro (i = 0; i < 2; i = i + 1) fac { sub(); }
+  si (i == 2) fac { duas(7); }
+terminus
